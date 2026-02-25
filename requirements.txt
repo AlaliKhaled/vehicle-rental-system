@@ -11,3 +11,5 @@ django-cors-headers
 # المكتبات المفقودة والضرورية للتشغيل على Vercel
 gunicorn
 whitenoise
+dj-database-url
+psycopg2-binary

@@ -52,13 +52,17 @@ MIDDLEWARE = [
 # ============================================
 # DATABASE & SESSIONS (الجزء الأهم لحل مشكلة الـ 500)
 # ============================================
-DATABASES = {
-    'default': {
-        'ENGINE': 'django.db.backends.sqlite3',
-        'NAME': os.path.join(BASE_DIR, 'db.sqlite3'),
-    }
-}
+import dj_database_url
+import os
 
+# التعديل الجديد للربط السحابي
+DATABASES = {
+    'default': dj_database_url.config(
+        # سيستخدم الرابط من Vercel، وإذا لم يجده (على جهازك) سيستخدم SQLite
+        default=f"sqlite:///{BASE_DIR / 'db.sqlite3'}",
+        conn_max_age=600
+    )
+}
 # تحويل الجلسات للذاكرة المؤقتة لمنع الكتابة في قاعدة البيانات (يمنع الانهيار)
 SESSION_ENGINE = 'django.contrib.sessions.backends.cache'
 
