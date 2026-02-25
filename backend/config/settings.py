@@ -16,7 +16,9 @@ BASE_DIR = Path(__file__).resolve().parent.parent
 # ============================================
 SECRET_KEY = 'django-insecure-change-this-key'
 DEBUG = True
-ALLOWED_HOSTS = []
+
+# تم إضافة النجمة للسماح لجميع الاستضافات بالوصول للباك ايند
+ALLOWED_HOSTS = ['*']
 
 # ============================================
 # INSTALLED APPS
@@ -33,7 +35,7 @@ INSTALLED_APPS = [
     # Third party
     'rest_framework',
     'rest_framework.authtoken',
-    'corsheaders',  # تفعيل مكتبة CORS
+    'corsheaders', 
 
     # Local apps
     'core',
@@ -47,7 +49,7 @@ INSTALLED_APPS = [
 # MIDDLEWARE
 # ============================================
 MIDDLEWARE = [
-    'corsheaders.middleware.CorsMiddleware',  # يجب أن يكون أول سطر لمعالجة الطلبات الخارجية
+    'corsheaders.middleware.CorsMiddleware', # يجب أن يظل أول سطر
     'django.middleware.security.SecurityMiddleware',
     'django.contrib.sessions.middleware.SessionMiddleware',
     'django.middleware.common.CommonMiddleware',
@@ -93,13 +95,11 @@ DATABASES = {
 }
 
 # ============================================
-# CORS SETTINGS (الربط مع الواجهة)
+# CORS SETTINGS (تم التحديث لفتح الحماية للاختبار)
 # ============================================
-CORS_ALLOWED_ORIGINS = [
-    "https://vehicle-rental-systemfront.vercel.app",  # رابط واجهتك على Vercel
-]
+# السماح لجميع الروابط بالوصول لحل مشكلة الـ Console
+CORS_ALLOW_ALL_ORIGINS = True 
 
-# للسماح بمرور الـ Tokens في الهيدر الخاص بـ JWT
 CORS_ALLOW_HEADERS = [
     'accept',
     'accept-encoding',
@@ -116,11 +116,9 @@ CORS_ALLOW_HEADERS = [
 # DJANGO REST FRAMEWORK SETTINGS
 # ============================================
 REST_FRAMEWORK = {
-    # فرض تسجيل الدخول لجميع الـ Endpoints
     'DEFAULT_PERMISSION_CLASSES': [
         'rest_framework.permissions.IsAuthenticated',
     ],
-    # استخدام نظام JWT للتحقق
     'DEFAULT_AUTHENTICATION_CLASSES': [
         'rest_framework_simplejwt.authentication.JWTAuthentication',
     ],
