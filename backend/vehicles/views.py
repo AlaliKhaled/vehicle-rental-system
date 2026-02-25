@@ -6,14 +6,14 @@ class VehicleViewSet(viewsets.ModelViewSet):
     """
     بيئة عرض المركبات:
     تم ضبط الصلاحيات إلى AllowAny للسماح للواجهة الخارجية (Vercel)
-    بجلب البيانات واختبار الربط بنجاح.
+    بجلب البيانات واختبار الربط بنجاح دون الحاجة لتوكن حالياً.
     """
     queryset = Vehicle.objects.all()
     serializer_class = VehicleSerializer
     
-    # السطر الأهم: السماح للجميع بالوصول (يحل مشكلة 401 Unauthorized و CORS)
+    # السماح بالوصول العام لحل مشكلة Connection Failure في الواجهة
     permission_classes = [permissions.AllowAny]
 
     def get_queryset(self):
-        # يمكنك إضافة فلترة هنا مستقبلاً إذا أردت
+        # جلب كافة المركبات من قاعدة البيانات التي سيتم إنشاؤها عبر vercel_app.py
         return Vehicle.objects.all()
