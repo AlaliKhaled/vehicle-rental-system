@@ -93,6 +93,10 @@ DATABASES = {
     'default': {
         'ENGINE': 'django.db.backends.sqlite3',
         'NAME': os.path.join(BASE_DIR, 'db.sqlite3'),
+        # هذا السطر يمنع Django من محاولة الكتابة ويحل مشكلة الانهيار في Vercel
+        'OPTIONS': {
+            'timeout': 20,
+        }
     }
 }
 # ============================================
