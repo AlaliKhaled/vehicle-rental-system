@@ -27,7 +27,7 @@ INSTALLED_APPS = [
     'django.contrib.staticfiles',
     'rest_framework',
     'rest_framework.authtoken',
-    'rest_framework_simplejwt',  # مضاف لدعم التوثيق
+    'rest_framework_simplejwt', 
     'corsheaders', 
     'core',
     'users',
@@ -37,12 +37,12 @@ INSTALLED_APPS = [
 ]
 
 # ============================================
-# MIDDLEWARE
+# MIDDLEWARE (الترتيب هنا حاسم جداً لحل خطأ 500)
 # ============================================
 MIDDLEWARE = [
-    'corsheaders.middleware.CorsMiddleware',
     'django.middleware.security.SecurityMiddleware',
-    'whitenoise.middleware.WhiteNoiseMiddleware', # لخدمة الملفات الساكنة على Vercel
+    'whitenoise.middleware.WhiteNoiseMiddleware', # يجب أن يكون تحت Security مباشرة
+    'corsheaders.middleware.CorsMiddleware',
     'django.contrib.sessions.middleware.SessionMiddleware',
     'django.middleware.common.CommonMiddleware',
     'django.middleware.csrf.CsrfViewMiddleware',
@@ -54,7 +54,6 @@ MIDDLEWARE = [
 # ============================================
 # DATABASE & SESSIONS
 # ============================================
-# الربط مع Neon PostgreSQL باستخدام المتغير البيئي من Vercel
 DATABASES = {
     'default': dj_database_url.config(
         default=os.environ.get('DATABASE_URL'),
@@ -63,14 +62,13 @@ DATABASES = {
     )
 }
 
-# إذا لم يتوفر رابط (بيئة محلية)، استخدم SQLite
+# بيئة التطوير المحلية
 if not os.environ.get('DATABASE_URL'):
     DATABASES['default'] = {
         'ENGINE': 'django.db.backends.sqlite3',
         'NAME': BASE_DIR / 'db.sqlite3',
     }
 
-# منع الكتابة في قاعدة البيانات للجلسات لتجنب الانهيار
 SESSION_ENGINE = 'django.contrib.sessions.backends.cache'
 CACHES = {
     'default': {
@@ -79,11 +77,13 @@ CACHES = {
 }
 
 # ============================================
-# STATIC FILES
+# STATIC FILES (تم التعديل لضمان الاستقرار على Vercel)
 # ============================================
 STATIC_URL = '/static/'
 STATIC_ROOT = os.path.join(BASE_DIR, 'staticfiles')
-STATICFILES_STORAGE = 'whitenoise.storage.CompressedManifestStaticFilesStorage'
+
+# استخدام التخزين المضغوط البسيط لتجنب أخطاء الـ Manifest في البداية
+STATICFILES_STORAGE = 'whitenoise.storage.CompressedStaticFilesStorage'
 
 # ============================================
 # REST FRAMEWORK & JWT
