@@ -1,5 +1,5 @@
 from django.urls import path
-from .views import BookingListCreateAPIView
+from bookings.views import BookingListCreateAPIView
 from .api import dashboard_stats  # <=== استدعاء Dashboard API
 
 urlpatterns = [
