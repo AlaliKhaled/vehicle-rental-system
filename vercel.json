@@ -11,9 +11,5 @@
       "src": "/(.*)",
       "dest": "vercel_app.py"
     }
-  ],
-  "env": {
-    "DJANGO_SETTINGS_MODULE": "config.settings",
-    "PYTHON_PATH": "backend"
-  }
+  ]
 }

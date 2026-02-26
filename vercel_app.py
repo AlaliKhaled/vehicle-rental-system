@@ -2,14 +2,18 @@ import sys
 import os
 import django
 
-# 1. إضافة مجلد backend للمسار لضمان رؤية المجلدات الفرعية (vehicles, bookings, etc.)
-# هذا يحل مشكلة الـ Import Errors التي ظهرت في السجلات (line 2 in urls.py)
-sys.path.append(os.path.join(os.path.dirname(__file__), 'backend'))
+# تحديد المسار الأساسي للمشروع
+BASE_DIR = os.path.dirname(__file__)
+backend_path = os.path.join(BASE_DIR, 'backend')
 
-# 2. تهيئة إعدادات Django
+# إضافة مجلد backend ومجلد المشروع الداخلي للمسار
+if backend_path not in sys.path:
+    sys.path.append(backend_path)
+
+# تهيئة Django باستخدام المسار المطلق للموديول
 os.environ.setdefault('DJANGO_SETTINGS_MODULE', 'config.settings')
 django.setup()
 
-# 3. استيراد تطبيق WSGI لتشغيله كمحرك أساسي على Vercel
+# الآن استيراد الـ WSGI بعد تهيئة كل شيء
 from config.wsgi import application
 app = application
