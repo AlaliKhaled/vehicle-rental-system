@@ -1,23 +1,15 @@
 import sys
 import os
 import django
-from django.core.management import call_command
 
-# إضافة المجلد للمسار
+# 1. إضافة مجلد backend للمسار لضمان رؤية المجلدات الفرعية (vehicles, bookings, etc.)
+# هذا يحل مشكلة الـ Import Errors التي ظهرت في السجلات (line 2 in urls.py)
 sys.path.append(os.path.join(os.path.dirname(__file__), 'backend'))
 
-# تهيئة Django
+# 2. تهيئة إعدادات Django
 os.environ.setdefault('DJANGO_SETTINGS_MODULE', 'config.settings')
 django.setup()
 
-# محاولة تنفيذ الهجرة (Migration) آلياً عند التشغيل
-try:
-    print("Running migrations...")
-    call_command('migrate', interactive=False)
-    print("Migrations completed successfully!")
-except Exception as e:
-    print(f"Migration failed: {e}")
-
-# استيراد التطبيق
+# 3. استيراد تطبيق WSGI لتشغيله كمحرك أساسي على Vercel
 from config.wsgi import application
 app = application

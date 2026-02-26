@@ -1,5 +1,5 @@
 from django.urls import path
-from .views import VehicleListAPIView
+from vehicles.views import VehicleListAPIView
 
 
 # Vehicles API URLs
