@@ -1,6 +1,7 @@
 from pathlib import Path
 from datetime import timedelta
 import os
+import dj_database_url
 
 # ============================================
 # BASE DIRECTORY
@@ -10,8 +11,8 @@ BASE_DIR = Path(__file__).resolve().parent.parent
 # ============================================
 # SECURITY
 # ============================================
-SECRET_KEY = 'django-insecure-change-this-key'
-DEBUG = False # تم إيقاف الـ Debug للبيئة الحية
+SECRET_KEY = os.environ.get('SECRET_KEY', 'django-insecure-default-key-for-dev')
+DEBUG = False 
 ALLOWED_HOSTS = ['.vercel.app', 'localhost', '127.0.0.1', '*']
 
 # ============================================
@@ -26,6 +27,7 @@ INSTALLED_APPS = [
     'django.contrib.staticfiles',
     'rest_framework',
     'rest_framework.authtoken',
+    'rest_framework_simplejwt',  # مضاف لدعم التوثيق
     'corsheaders', 
     'core',
     'users',
@@ -40,7 +42,7 @@ INSTALLED_APPS = [
 MIDDLEWARE = [
     'corsheaders.middleware.CorsMiddleware',
     'django.middleware.security.SecurityMiddleware',
-    'whitenoise.middleware.WhiteNoiseMiddleware', # مضاف لخدمة الملفات الساكنة
+    'whitenoise.middleware.WhiteNoiseMiddleware', # لخدمة الملفات الساكنة على Vercel
     'django.contrib.sessions.middleware.SessionMiddleware',
     'django.middleware.common.CommonMiddleware',
     'django.middleware.csrf.CsrfViewMiddleware',
@@ -50,29 +52,41 @@ MIDDLEWARE = [
 ]
 
 # ============================================
-# DATABASE & SESSIONS (الجزء الأهم لحل مشكلة الـ 500)
+# DATABASE & SESSIONS
 # ============================================
-import dj_database_url
-import os
-
-# التعديل الجديد للربط السحابي
+# الربط مع Neon PostgreSQL باستخدام المتغير البيئي من Vercel
 DATABASES = {
     'default': dj_database_url.config(
-        # سيستخدم الرابط من Vercel، وإذا لم يجده (على جهازك) سيستخدم SQLite
-        default=f"sqlite:///{BASE_DIR / 'db.sqlite3'}",
-        conn_max_age=600
+        default=os.environ.get('DATABASE_URL'),
+        conn_max_age=600,
+        ssl_require=True
     )
 }
-# تحويل الجلسات للذاكرة المؤقتة لمنع الكتابة في قاعدة البيانات (يمنع الانهيار)
-SESSION_ENGINE = 'django.contrib.sessions.backends.cache'
 
-# إعدادات الملفات الساكنة لـ Vercel
+# إذا لم يتوفر رابط (بيئة محلية)، استخدم SQLite
+if not os.environ.get('DATABASE_URL'):
+    DATABASES['default'] = {
+        'ENGINE': 'django.db.backends.sqlite3',
+        'NAME': BASE_DIR / 'db.sqlite3',
+    }
+
+# منع الكتابة في قاعدة البيانات للجلسات لتجنب الانهيار
+SESSION_ENGINE = 'django.contrib.sessions.backends.cache'
+CACHES = {
+    'default': {
+        'BACKEND': 'django.core.cache.backends.locmem.LocMemCache',
+    }
+}
+
+# ============================================
+# STATIC FILES
+# ============================================
 STATIC_URL = '/static/'
 STATIC_ROOT = os.path.join(BASE_DIR, 'staticfiles')
 STATICFILES_STORAGE = 'whitenoise.storage.CompressedManifestStaticFilesStorage'
 
 # ============================================
-# CORS & REST FRAMEWORK
+# REST FRAMEWORK & JWT
 # ============================================
 ROOT_URLCONF = 'config.urls'
 CORS_ALLOW_ALL_ORIGINS = True 
@@ -80,13 +94,22 @@ WSGI_APPLICATION = 'config.wsgi.application'
 
 REST_FRAMEWORK = {
     'DEFAULT_PERMISSION_CLASSES': [
-        'rest_framework.permissions.AllowAny', # تم التغيير لـ AllowAny مؤقتاً لضمان الربط
+        'rest_framework.permissions.AllowAny',
     ],
     'DEFAULT_AUTHENTICATION_CLASSES': [
         'rest_framework_simplejwt.authentication.JWTAuthentication',
     ],
 }
 
+SIMPLE_JWT = {
+    'ACCESS_TOKEN_LIFETIME': timedelta(minutes=60),
+    'SLIDING_TOKEN_REFRESH_LIFETIME': timedelta(days=1),
+    'AUTH_HEADER_TYPES': ('Bearer',),
+}
+
+# ============================================
+# TEMPLATES & OTHER SETTINGS
+# ============================================
 TEMPLATES = [
     {
         'BACKEND': 'django.template.backends.django.DjangoTemplates',
@@ -102,7 +125,6 @@ TEMPLATES = [
     },
 ]
 
-# إعدادات أخرى
 LANGUAGE_CODE = 'en-us'
 TIME_ZONE = 'UTC'
 USE_I18N = True

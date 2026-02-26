@@ -1,19 +1,23 @@
 import sys
 import os
 import django
+from django.core.management import call_command
 
-# تحديد المسار الأساسي للمشروع
+# تهيئة المسارات
 BASE_DIR = os.path.dirname(__file__)
-backend_path = os.path.join(BASE_DIR, 'backend')
+sys.path.append(os.path.join(BASE_DIR, 'backend'))
 
-# إضافة مجلد backend ومجلد المشروع الداخلي للمسار
-if backend_path not in sys.path:
-    sys.path.append(backend_path)
-
-# تهيئة Django باستخدام المسار المطلق للموديول
 os.environ.setdefault('DJANGO_SETTINGS_MODULE', 'config.settings')
 django.setup()
 
-# الآن استيراد الـ WSGI بعد تهيئة كل شيء
+# --- الجزء الحاسم لتفعيل الموقع ---
+try:
+    print("Checking database tables...")
+    call_command('migrate', interactive=False)
+    print("Database is ready!")
+except Exception as e:
+    print(f"Migration error: {e}")
+# ---------------------------------
+
 from config.wsgi import application
 app = application

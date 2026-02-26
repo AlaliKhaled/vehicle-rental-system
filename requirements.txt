@@ -7,9 +7,7 @@ PyJWT==2.11.0
 python-dotenv==1.2.1
 sqlparse==0.5.5
 tzdata==2025.3
-django-cors-headers
-# المكتبات المفقودة والضرورية للتشغيل على Vercel
-gunicorn
-whitenoise
-dj-database-url
-psycopg2-binary
+django-cors-headers==4.7.0
+dj-database-url==2.3.0
+whitenoise==6.9.0
+gunicorn==23.0.0
